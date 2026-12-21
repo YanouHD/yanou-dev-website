@@ -1,0 +1,52 @@
+---
+lang: en
+key: trackbox
+segment: trackbox
+title: Trackbox
+kicker: Delivery promise data visualization
+summary: A data visualization web app for tracking delivery promises, whose front-end I built from scratch.
+company: Decathlon
+period: Mar 2023 – Nov 2025
+role: Full-stack developer
+stack: [React, TypeScript, Vite, React Query, GitHub Actions, Kubernetes]
+cover: dashboard
+order: 3
+---
+
+## Context
+
+At Decathlon, each country’s delivery managers track delivery promise statistics: carriers, fulfillers and so on. Trackbox is the web application they use to visualize them.
+
+## My role
+
+I was the only front-end developer, alongside a back-end team of three to four people. I built the application from scratch.
+
+- Setting up the project with Vite, strict typing with TypeScript, and building the whole interface from the mockups.
+- CI/CD pipelines with GitHub Actions and deployment on Kubernetes, in pre-production and production.
+- On the back-end: getting up to speed on Spring Boot, new endpoints for the front-end, Cucumber tests.
+- Scrum with three-week sprints, and pair programming.
+
+## Constraints
+
+- **An intuitive interface** for reading dense data: several kinds of visualizations, filtering, tables.
+- **Set mockups.** A framework fixed upfront, and a real asset: it let us work fast and efficiently.
+- **Quality rules.** SonarCloud quality gates and strict rules on GitHub Actions, to ship reliable, lasting code.
+
+## Choices and trade-offs
+
+<Decision
+  title="A short cache, close to the user"
+  why="Avoiding the same requests over and over with every filter or view change."
+  tradeoff="Keeping data fresh: the cache only lasts a few minutes, within a single session."
+>
+
+React Query caches responses for a few minutes during the user’s session. Combined with a cache on the PostgreSQL side, this turned out to be very efficient.
+
+</Decision>
+
+## Outcome
+
+Very positive feedback, and a quick release to production.
+
+> “He played a key role in developing a new front-end in React (from scratch).”
+> — Jean-Baptiste Leroux, Engineering Manager at Decathlon

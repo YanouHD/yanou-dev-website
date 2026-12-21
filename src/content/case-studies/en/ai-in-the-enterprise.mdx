@@ -1,0 +1,57 @@
+---
+lang: en
+key: ai
+segment: ai-in-the-enterprise
+title: AI in the enterprise
+kicker: Code review, ERP and an internal assistant
+summary: A code review agent built into GitLab, an internal MCP for the JD Edwards EnterpriseOne ERP and Open WebUI for the R&D department, to bring AI in gradually and under control.
+company: Crouzet
+role: Web Solutions Architect
+stack: [Claude Code, MCP, Open WebUI, Cline, GitLab webhooks, JD Edwards]
+cover: merge-request
+order: 2
+---
+
+## Context
+
+At the start, there was no AI in the company: no tools in place, no cloud subscription for everyone. We began with small-scale tests, with a few people, trying out different use cases.
+
+## My role
+
+I lead the introduction of AI at Crouzet, gradually and under control.
+
+- Building a code review agent integrated with GitLab (Claude Code and GitLab webhooks), with its MCP server.
+- Building an internal MCP for the JD Edwards EnterpriseOne ERP, to plug it into an AI agent pipeline.
+- Setting up Open WebUI for the R&D department.
+
+## Constraints
+
+- **Starting from zero.** No AI tools in place, and no company-wide subscription.
+- **Moving at small scale.** A few people, several use cases tested before going further.
+- **Staying in control.** Everything runs locally, in-house.
+
+## Choices and trade-offs
+
+<Decision title="Code review inside GitLab">
+
+The agent is triggered by GitLab webhooks and relies on Claude Code. Its GitLab MCP server lets it act directly in the merge request: adding comments, proposing suggestion blocks, approving the merge request.
+
+</Decision>
+
+<Figure name="ai" caption="a merge request triggers the agent, which answers in the merge request itself." />
+
+<Decision title="Read-only access to the ERP">
+
+The JD Edwards EnterpriseOne MCP exposes ERP data read-only: agents can look at it, not change it. It serves as the access point for custom agents built by a partner company.
+
+</Decision>
+
+<Decision title="Open WebUI for the R&D department">
+
+The R&D department signs in to Open WebUI with their own accounts, through the company SSO. They use it to generate documentation, and also as a coding assistant in VS Code, with Cline.
+
+</Decision>
+
+## Outcome
+
+Real use cases that show genuine usefulness and time saved. We are still at the beginning: everything is being set up.

@@ -1,0 +1,12 @@
+---
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<defs>
+  <marker id={`${id}-head`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path class="dg-arrowhead" d="M0 1 L9 5 L0 9 z" />
+  </marker>
+  <marker id={`${id}-tail`} viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path class="dg-arrowhead" d="M10 1 L1 5 L10 9 z" />
+  </marker>
+</defs>

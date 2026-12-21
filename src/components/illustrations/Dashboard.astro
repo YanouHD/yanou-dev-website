@@ -1,0 +1,61 @@
+---
+/* Decorative cover for Trackbox: an abstract data-visualisation screen.
+   No real data, no text: shapes only. */
+interface Props { id?: string | undefined }
+const { id = 'il-dashboard' } = Astro.props;
+const kpis = [
+  { x: 14, w: 40, trend: '0,10 6,7 12,8 18,3 24,4' },
+  { x: 115, w: 46, trend: '0,6 6,8 12,4 18,6 24,2' },
+  { x: 216, w: 34, trend: '0,9 6,9 12,6 18,7 24,3' },
+];
+const line = 'M24 172 L44 162 L64 166 L84 148 L104 152 L124 134 L144 140 L164 120 L190 128';
+const bars = [46, 38, 31, 22, 14];
+---
+<svg class="il" viewBox="0 0 320 214" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id={`${id}-area`} x1="0" y1="0" x2="0" y2="1">
+      <stop class="il-stop" offset="0" stop-opacity="0.32" />
+      <stop class="il-stop" offset="1" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect class="il-frame" x="0.75" y="0.75" width="318.5" height="212.5" rx="10" />
+
+  <!-- header + filters -->
+  <rect class="il-text" x="14" y="14" width="64" height="7" rx="3.5" />
+  <rect class="il-muted" x="14" y="26" width="40" height="4" rx="2" />
+  <rect class="il-chip is-on" x="194" y="12" width="36" height="17" rx="8.5" />
+  <rect class="il-accent" x="203" y="18.5" width="18" height="4" rx="2" />
+  <rect class="il-chip" x="235" y="12" width="34" height="17" rx="8.5" />
+  <rect class="il-muted" x="244" y="18.5" width="16" height="4" rx="2" />
+  <rect class="il-chip" x="274" y="12" width="32" height="17" rx="8.5" />
+  <rect class="il-muted" x="283" y="18.5" width="14" height="4" rx="2" />
+
+  <!-- KPI cards -->
+  {kpis.map((k) => (
+    <g>
+      <rect class="il-panel" x={k.x} y="40" width="90" height="42" rx="7" />
+      <rect class="il-muted" x={k.x + 10} y="50" width="36" height="4" rx="2" />
+      <rect class="il-text" x={k.x + 10} y="61" width={k.w} height="10" rx="3" />
+      <polyline class="il-line is-thin" points={k.trend} transform={`translate(${k.x + 62} 58)`} />
+    </g>
+  ))}
+
+  <!-- line chart -->
+  <rect class="il-panel" x="14" y="92" width="186" height="108" rx="7" />
+  <rect class="il-muted" x="24" y="101" width="50" height="4" rx="2" />
+  {[118, 142, 166, 190].map((y) => <line class="il-grid" x1="24" y1={y} x2="190" y2={y} />)}
+  <path d={`${line} L190 190 L24 190 Z`} fill={`url(#${id}-area)`} />
+  <path class="il-line" d={line} />
+  <circle class="il-dot" cx="164" cy="120" r="3.5" />
+
+  <!-- ranked bars -->
+  <rect class="il-panel" x="210" y="92" width="96" height="108" rx="7" />
+  <rect class="il-muted" x="220" y="101" width="40" height="4" rx="2" />
+  {bars.map((w, i) => (
+    <g>
+      <rect class="il-muted" x="220" y={116 + i * 16} width="18" height="4" rx="2" />
+      <rect class="il-track" x="244" y={114 + i * 16} width="52" height="8" rx="4" />
+      <rect class="il-accent" x="244" y={114 + i * 16} width={w} height="8" rx="4" opacity={1 - i * 0.14} />
+    </g>
+  ))}
+</svg>

@@ -1,0 +1,114 @@
+---
+lang: fr
+key: crouzet-hub
+segment: crouzet-hub
+title: Crouzet Hub
+kicker: Portail applicatif interne
+summary: Un portail en micro-frontends, construit de zéro, pour que des équipes et des prestataires développent et déploient leurs applications métiers indépendamment, sur une infrastructure on-premise en haute disponibilité.
+company: Crouzet
+period: Depuis déc. 2025
+role: Web Solutions Architect
+stack: [Module Federation, Nx, React, NestJS, Prisma, PostgreSQL, Nomad, Consul, Vault, Patroni, GitLab CI/CD]
+cover: crouzet-hub
+order: 1
+---
+
+## Contexte
+
+Avant le Hub, les outils internes de Crouzet reposaient sur un portail DotNetNuke : des interfaces peu intuitives, des fonctionnalités limitées, et aucune compétence de développement en interne pour le faire évoluer.
+
+Crouzet Hub le remplace. C’est un point d’entrée unique vers les services de l’entreprise, accessible uniquement en interne, avec une gestion des rôles et des droits, et des applications métiers développées sur mesure pour les besoins des utilisateurs.
+
+## Mon rôle
+
+J’ai été recruté comme première ressource interne en développement web, pour lancer le portail et poser les bases d’un pôle web.
+
+- Conception de l’architecture, du découpage applicatif jusqu’à l’infrastructure.
+- Développement du portail : front-end React, API NestJS, authentification et gestion des droits.
+- Mise en place de l’infrastructure en haute disponibilité et des pipelines GitLab CI/CD.
+- Documentation technique et d’exploitation.
+- Gouvernance technique du projet et pilotage des prestataires qui développent des applications métiers.
+
+## Contraintes
+
+- **On-premise.** Le secteur impose ses règles : peu de cloud, des projets sensibles, et une infrastructure on-premise déjà importante.
+- **Plusieurs équipes, dont des prestataires.** Chaque application doit pouvoir être développée et déployée sans attendre les autres.
+- **Des exigences de qualité.** Crouzet évolue dans l’aéronautique et d’autres secteurs réglementés : j’ai déployé SonarQube et défini des quality gates dans la CI.
+- **Un accès maîtrisé.** Le portail n’est accessible qu’en interne, et chaque action d’une application est soumise à un droit.
+
+<Figure name="hub-flow" caption="le portail charge les applications ; leurs API ne sont joignables qu’à travers la passerelle du Hub." />
+
+## Choix et compromis
+
+<Decision
+  title="Un portail en micro-frontends"
+  why="Pouvoir travailler sur chaque application séparément, et avoir un vrai portail modulable."
+  tradeoff="Les dépendances partagées en singleton imposent des versions compatibles entre le portail et les applications. Et aujourd’hui, le code des micro-frontends est servi directement : une évolution prévue le fera passer par la passerelle, pour un contrôle des droits plus strict."
+>
+
+Le portail est un hôte Module Federation. Il demande à l’API la liste des applications auxquelles l’utilisateur a droit, puis enregistre et charge ces micro-frontends à l’exécution. Une nouvelle application se déploie donc sans redéployer le portail.
+
+Les dépendances communes (React, bibliothèques internes) sont partagées pour ne pas être téléchargées deux fois. Seul le routeur ne l’est pas : chaque application gère sa propre navigation.
+
+</Decision>
+
+<Decision
+  title="Le Hub comme passerelle"
+  why="Les API des applications ne sont jamais exposées aux utilisateurs : tout passe par un point de contrôle unique."
+  tradeoff="Une approche orientée services, en REST uniquement, sans aller jusqu’à une architecture micro-services stricte."
+>
+
+Chaque appel à l’API d’une application passe par l’API du Hub. Elle vérifie que l’utilisateur a accès à cette application, puis relaie la requête au service concerné en lui transmettant le jeton de l’utilisateur.
+
+</Decision>
+
+<Decision
+  title="Des droits portés par le jeton"
+  why="Chaque application vérifie elle-même les droits, sans jamais accéder à la base du Hub : l’isolation entre applications est réelle."
+  tradeoff="Un changement de droits s’applique au prochain renouvellement du jeton, soit 15 minutes au plus avec la configuration par défaut."
+>
+
+La connexion passe par le SSO de l’entreprise (OAuth2). À la première connexion, un compte est créé avec un rôle invité. Un rôle n’est qu’un ensemble de droits, et chaque droit correspond à une action précise dans une application.
+
+Les droits de l’utilisateur sont inscrits dans un JWT de courte durée, signé par une clé privée. Chaque application le vérifie avec la clé publique et protège ses routes avec un simple décorateur :
+
+```ts
+@Get()
+@RequireRights(['app:list-items'])
+async listItems() { /* … */ }
+```
+
+Le Hub n’a qu’une base de données (utilisateurs, rôles, droits, applications). Chaque application a la sienne, à laquelle elle seule accède.
+
+</Decision>
+
+<Decision
+  title="Un monorepo Nx aux règles strictes"
+  why="Mutualiser le code, harmoniser les standards, et garantir un contrat strict entre le front-end et le back-end de chaque application."
+>
+
+Le dépôt sépare les front-ends, les back-ends et deux types de bibliothèques : des paquets communs à tous les fronts ou à tous les backs, et un paquet partagé par application (DTO, catalogue des droits). Les règles d’import tiennent en deux lignes (voir le schéma ci-dessous).
+
+Deux générateurs Nx complètent le tout : l’un crée une nouvelle application (front, back et paquet partagé) en une commande, l’autre génère le pipeline GitLab pour ne construire et redéployer que les projets touchés par une merge request.
+
+</Decision>
+
+<Figure name="hub-monorepo" caption="un front n’importe que client-common et son paquet partagé ; un back, que server-common et le sien." />
+
+<Decision
+  title="Nomad plutôt que Kubernetes"
+  why="Éviter la courbe d’apprentissage de Kubernetes. La stack HashiCorp couvre nos besoins, notamment la haute disponibilité."
+  tradeoff="En version open source, Nomad n’offre pas les namespaces (réservés à la version Enterprise) : le périmètre et l’environnement de chaque nœud sont définis par configuration."
+>
+
+L’infrastructure est répartie sur plusieurs sites. Des nœuds d’orchestration portent Nomad, Consul et Vault pour les secrets. Des nœuds applicatifs exécutent les conteneurs, en staging et en production. Des nœuds de base de données forment un cluster PostgreSQL avec Patroni, derrière HAProxy : en cas de panne, un nouveau leader est élu et les données sont rattrapées au retour du nœud.
+
+Chaque application expose un endpoint de santé, que l’orchestrateur utilise pour valider un déploiement.
+
+</Decision>
+
+<Figure name="hub-infra" caption="la même composition sur chaque site, sans nom de serveur ni topologie réelle." />
+
+## Résultat
+
+Le Hub est en production avec trois applications métiers. C’est encore le tout début : le portail évolue en continu, et les prochaines applications s’ajoutent sans toucher au cœur.

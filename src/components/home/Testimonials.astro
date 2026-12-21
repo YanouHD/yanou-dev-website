@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import SectionHead from '../SectionHead.astro';
+import { anchors, getLang, useTranslations } from '../../i18n/ui';
+import { getTestimonials } from '../../lib/content';
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const id = anchors.testimonials[lang];
+const items = await Promise.all(
+  (await getTestimonials(lang)).map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+);
+---
+
+<section class="section wrap" id={id} aria-labelledby={`${id}-title`}>
+  <SectionHead id={`${id}-title`} title={t('testimonials.title')} lede={t('testimonials.lede')} />
+
+  <div class="grid">
+    {items.map(({ entry, Content }) => {
+      const d = entry.data;
+      return (
+        <figure class="quote" id={`${id}-${d.anchor}`} lang={lang}>
+          <blockquote>
+            <Content />
+          </blockquote>
+          <figcaption>
+            <div class="avatar">
+              <Image src={d.photo} alt="" width={52} height={52} densities={[1, 2]} loading="lazy" />
+              <span class="chip" aria-hidden="true">
+                <Image src={d.logo} alt="" width={22} height={22} densities={[1, 2]} loading="lazy" />
+              </span>
+            </div>
+            <div>
+              <p class="who">{d.name}</p>
+              <p class="what">{d.role} {t(`testimonials.${d.link}`)} {d.company}</p>
+            </div>
+          </figcaption>
+        </figure>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .grid {
+    columns: 2 24rem;
+    column-gap: var(--space-m);
+  }
+  .quote {
+    break-inside: avoid;
+    margin-bottom: var(--space-m);
+    padding: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    scroll-margin-top: var(--space-l);
+  }
+  .quote:target {
+    border-color: var(--accent);
+  }
+  blockquote {
+    position: relative;
+    color: var(--text);
+    font-size: var(--step-0);
+  }
+  blockquote::before {
+    content: '“';
+    display: block;
+    height: 0.55em;
+    margin-bottom: var(--space-2xs);
+    font-family: var(--font-serif);
+    font-size: 3.5rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+  blockquote :global(p + p) {
+    margin-top: var(--space-xs);
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--line);
+  }
+  .avatar {
+    position: relative;
+    flex: none;
+  }
+  .avatar > :global(img) {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .chip {
+    position: absolute;
+    right: -6px;
+    bottom: -4px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 2px;
+    background: var(--chip);
+    border-radius: 7px;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  .chip :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+  .who {
+    font-weight: 600;
+  }
+  .what {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+</style>

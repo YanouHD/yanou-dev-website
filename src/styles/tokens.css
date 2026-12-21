@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Design tokens — yanou.dev
+   Dark only. Contrast ratios (WCAG) are noted next to each foreground color.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/fraunces-var.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/fraunces-var-italic.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-var.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Metric-adjusted fallbacks to limit layout shift while fonts load */
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia');
+  size-adjust: 108%;
+  ascent-override: 92%;
+  descent-override: 24%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22%;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* — Colors ———————————————————————————————————————————— */
+  --bg: #0f1117;
+  --surface: #181b23;
+  --surface-raised: #21252f;
+  --text: #e8eaf0;          /* 15.7:1 on bg · 14.3:1 on surface */
+  --text-muted: #a4abbb;    /*  8.2:1 on bg ·  7.5:1 on surface */
+  --accent: #82aaff;        /*  8.2:1 on bg ·  7.5:1 on surface */
+  --accent-soft: rgb(130 170 255 / 0.12);
+  --line: #2a2f3b;          /* decorative borders only */
+  --line-strong: #6b7385;   /* diagram strokes: 4.0:1 on bg · 3.6:1 on surface */
+  --chip: #eef0f5;          /* light tile behind logos made for white */
+
+  /* — Fonts ————————————————————————————————————————————— */
+  --font-serif: 'Fraunces', 'Fraunces Fallback', Georgia, serif;
+  --font-sans: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* — Fluid type scale (360px → 1280px) ————————————————— */
+  --step--1: clamp(0.8125rem, 0.79rem + 0.11vw, 0.875rem);
+  --step-0: clamp(1.0625rem, 1.04rem + 0.11vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.2rem + 0.27vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.38rem + 0.54vw, 2rem);
+  --step-3: clamp(1.875rem, 1.6rem + 1.2vw, 2.75rem);
+  --step-4: clamp(2.25rem, 1.8rem + 1.96vw, 4rem);
+  --step-hero: clamp(2.5rem, 1.75rem + 3.6vw, 5.75rem);
+
+  --leading-tight: 1.08;
+  --leading-snug: 1.3;
+  --leading-body: 1.65;
+  --measure: 68ch;
+
+  /* — Fluid spacing ————————————————————————————————————— */
+  --space-3xs: clamp(0.25rem, 0.24rem + 0.05vw, 0.3125rem);
+  --space-2xs: clamp(0.5rem, 0.48rem + 0.11vw, 0.5625rem);
+  --space-xs: clamp(0.75rem, 0.72rem + 0.16vw, 0.875rem);
+  --space-s: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
+  --space-m: clamp(1.5rem, 1.43rem + 0.33vw, 1.6875rem);
+  --space-l: clamp(2rem, 1.86rem + 0.65vw, 2.375rem);
+  --space-xl: clamp(3rem, 2.67rem + 1.63vw, 4.5rem);
+  --space-2xl: clamp(4rem, 3.35rem + 3.26vw, 7rem);
+  --space-3xl: clamp(5.5rem, 4.4rem + 5.43vw, 10rem);
+
+  /* — Layout ———————————————————————————————————————————— */
+  --wrap: 72rem;
+  --gutter: clamp(1.25rem, 0.8rem + 2.2vw, 2.5rem);
+  --radius-l: 20px;
+  --radius-m: 12px;
+  --radius-s: 8px;
+
+  /* — Motion ———————————————————————————————————————————— */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration: 320ms;
+}

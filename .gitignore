@@ -1,0 +1,6 @@
+node_modules/
+dist/
+docs/
+.astro/
+.DS_Store
+prompt.md

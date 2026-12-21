@@ -1,0 +1,59 @@
+---
+/* Decorative cover for the AI case study: a merge request with a diff
+   and an automated review comment holding a suggestion block.
+   No real code, no text: shapes only. */
+const diff = [
+  { kind: 'ctx', indent: 0, w: 120 },
+  { kind: 'ctx', indent: 12, w: 168 },
+  { kind: 'del', indent: 12, w: 140 },
+  { kind: 'add', indent: 12, w: 150 },
+  { kind: 'add', indent: 24, w: 96 },
+  { kind: 'ctx', indent: 0, w: 40 },
+];
+---
+<svg class="il" viewBox="0 0 320 214" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <rect class="il-frame" x="0.75" y="0.75" width="318.5" height="212.5" rx="10" />
+
+  <!-- header: title + approved pill -->
+  <rect class="il-text" x="14" y="14" width="120" height="7" rx="3.5" />
+  <rect class="il-muted" x="14" y="26" width="70" height="4" rx="2" />
+  <rect class="il-chip is-on" x="244" y="12" width="62" height="18" rx="9" />
+  <path class="il-line is-thin" d="M254 21 l3.5 3.5 l6 -7" />
+  <rect class="il-accent" x="270" y="19" width="26" height="4" rx="2" />
+
+  <!-- diff -->
+  <rect class="il-code" x="14" y="40" width="292" height="66" rx="6" />
+  {diff.map((l, i) => {
+    const y = 43 + i * 10;
+    return (
+      <g>
+        {l.kind !== 'ctx' && <rect class={l.kind === 'add' ? 'il-soft' : 'il-removed'} x="15" y={y} width="290" height="10" />}
+        <rect class="il-muted" x="20" y={y + 3} width="8" height="4" rx="1" />
+        {l.kind !== 'ctx' && <rect class={l.kind === 'add' ? 'il-accent' : 'il-muted'} x="34" y={y + 4} width="4" height="2" rx="1" />}
+        {l.kind === 'add' && <rect class="il-accent" x="35" y={y + 3} width="2" height="4" rx="1" />}
+        <rect class={l.kind === 'add' ? 'il-accent is-faded' : 'il-muted'} x={44 + l.indent} y={y + 3} width={l.w} height="4" rx="2" />
+      </g>
+    );
+  })}
+
+  <!-- review comment -->
+  <circle class="il-avatar" cx="26" cy="128" r="10" />
+  <line class="il-line is-thin" x1="26" y1="123.5" x2="26" y2="121" />
+  <circle class="il-accent" cx="26" cy="120.5" r="1.4" />
+  <rect class="il-chip is-on" x="19.5" y="123.5" width="13" height="10" rx="3" />
+  <circle class="il-accent" cx="23.5" cy="128.5" r="1.3" />
+  <circle class="il-accent" cx="28.5" cy="128.5" r="1.3" />
+
+  <rect class="il-panel" x="44" y="116" width="262" height="86" rx="8" />
+  <rect class="il-text" x="54" y="125" width="46" height="5" rx="2.5" />
+  <rect class="il-muted" x="106" y="125.5" width="30" height="4" rx="2" />
+  <rect class="il-muted" x="54" y="137" width="200" height="4" rx="2" />
+  <rect class="il-muted" x="54" y="145" width="150" height="4" rx="2" />
+
+  <rect class="il-suggest" x="54" y="156" width="242" height="36" rx="5" />
+  <rect class="il-accent" x="62" y="162" width="50" height="4" rx="2" />
+  <rect class="il-soft" x="55" y="170" width="240" height="9" />
+  <rect class="il-accent is-faded" x="66" y="172.5" width="120" height="4" rx="2" />
+  <rect class="il-soft" x="55" y="180" width="240" height="9" />
+  <rect class="il-accent is-faded" x="78" y="182.5" width="90" height="4" rx="2" />
+</svg>

@@ -1,0 +1,95 @@
+---
+import SectionHead from '../SectionHead.astro';
+import { anchors, getLang, useTranslations } from '../../i18n/ui';
+import { side } from '../../data/side';
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const id = anchors.side[lang];
+const items = side[lang];
+---
+
+<section class="section wrap" id={id} aria-labelledby={`${id}-title`}>
+  <SectionHead id={`${id}-title`} title={t('side.title')} lede={t('side.lede')} />
+
+  <ul class="items">
+    {items.map((it) => (
+      <li class="item">
+        <p class="meta mono">{it.kind}{it.year && <span class="year"> · {it.year}</span>}</p>
+        <h3><a href={it.href} target="_blank" rel="noopener">{it.title}</a></h3>
+        <p class="text">{it.text}</p>
+        <p class="more arrow-link" aria-hidden="true">{it.linkLabel} <span class="arrow">↗</span></p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .items {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 48rem) {
+    .items {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    padding: var(--space-m);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    transition: border-color var(--duration) var(--ease), transform var(--duration) var(--ease);
+  }
+  .item:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+    transform: translateY(-3px);
+  }
+  .item:has(a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  .meta {
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+  .year {
+    color: var(--text-muted);
+  }
+  h3 {
+    font-size: var(--step-1);
+    font-variation-settings: 'opsz' 36;
+    line-height: 1.2;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a::after {
+    /* whole card is clickable, one link in the tab order */
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  h3 a:focus-visible {
+    outline: none;
+  }
+  .text {
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+  .more {
+    margin-top: auto;
+    padding-top: var(--space-2xs);
+    font-size: var(--step--1);
+  }
+  .item:hover .more :global(.arrow) {
+    transform: translate(2px, -2px);
+  }
+</style>

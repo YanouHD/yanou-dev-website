@@ -1,0 +1,84 @@
+---
+import Signature from './Signature.astro';
+import { anchors, getLang, routes, useTranslations } from '../i18n/ui';
+
+interface Props { alternate: string }
+const { alternate } = Astro.props;
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const other = lang === 'fr' ? 'en' : 'fr';
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const links = [
+  { href: `${routes.home[lang]}#${anchors.work[lang]}`, label: t('nav.work') },
+  { href: routes.about[lang], label: t('nav.about') },
+  { href: routes.resume[lang], label: t('nav.resume') },
+];
+---
+
+<header class="site-header wrap">
+  <a class="brand" href={routes.home[lang]} aria-label="yanou.dev — Yanis Kerriou">
+    <Signature />
+  </a>
+  <nav aria-label={t('nav.label')}>
+    <ul>
+      {links.map((l) => (
+        <li>
+          <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>
+        </li>
+      ))}
+      <li>
+        <a class="lang" href={alternate} hreflang={other} lang={other}>
+          <span aria-hidden="true">{t('nav.switch.short')}</span>
+          <span class="visually-hidden">{t('nav.switch')}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+    padding-block: var(--space-m);
+  }
+  .brand {
+    text-decoration: none;
+    padding-block: var(--space-3xs);
+  }
+  .brand:hover :global(.signature) {
+    color: var(--accent);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3xs) clamp(0.75rem, 0.4rem + 1.6vw, 1.75rem);
+    padding: 0;
+    list-style: none;
+  }
+  nav a {
+    display: inline-block;
+    padding-block: var(--space-3xs);
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--text);
+  }
+  .lang {
+    font-family: var(--font-mono);
+    padding-inline: 0.55em !important;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+  }
+  .lang:hover {
+    border-color: var(--accent);
+  }
+</style>

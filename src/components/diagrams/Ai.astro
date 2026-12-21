@@ -1,0 +1,26 @@
+---
+import Node from './Node.astro';
+import Arrow from './Arrow.astro';
+import Defs from './Defs.astro';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang; id?: string | undefined }
+const { lang, id = 'dg-ai' } = Astro.props;
+const fr = lang === 'fr';
+const title = fr
+  ? 'Schéma simplifié de la revue de code : une merge request GitLab déclenche par webhook un agent IA (Claude Code), qui s’appuie sur un serveur MCP et publie ses commentaires sur la merge request.'
+  : 'Simplified diagram of the code review: a GitLab merge request triggers, through a webhook, an AI agent (Claude Code) that relies on an MCP server and posts its comments on the merge request.';
+---
+<svg class="dg" viewBox="0 0 320 112" role="img" aria-labelledby={`${id}-t`} xmlns="http://www.w3.org/2000/svg">
+  <title id={`${id}-t`}>{title}</title>
+  <Defs id={id} />
+  <text class="dg-caption is-accent" x="120" y="14" text-anchor="middle">webhook</text>
+  <Node x={8} y={24} w={92} h={48} label="GitLab" sub="merge request" />
+  <Node x={140} y={24} w={92} h={48} label={fr ? 'Agent IA' : 'AI agent'} sub="claude code" accent />
+  <Node x={256} y={24} w={56} h={48} label="MCP" sub={fr ? 'serveur' : 'server'} accent />
+  <Arrow id={id} d="M100 48 H136" />
+  <line class="dg-edge" x1="120" y1="18" x2="120" y2="44" stroke-dasharray="2 3" />
+  <Arrow id={id} d="M232 48 H252" />
+  <Arrow id={id} d="M186 72 V90 H54 V76" />
+  <text class="dg-caption" x="120" y="106" text-anchor="middle">{fr ? 'commentaires' : 'comments'}</text>
+</svg>

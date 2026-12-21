@@ -1,0 +1,73 @@
+---
+import { getLang, useTranslations } from '../../i18n/ui';
+
+interface Props { title: string; why?: string; tradeoff?: string }
+const { title, why, tradeoff } = Astro.props;
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+---
+<section class="decision">
+  <h3>{title}</h3>
+  <div class="what"><slot /></div>
+  {(why || tradeoff) && (
+    <dl>
+      {why && (
+        <div>
+          <dt>{t('case.why')}</dt>
+          <dd>{why}</dd>
+        </div>
+      )}
+      {tradeoff && (
+        <div>
+          <dt>{t('case.tradeoff')}</dt>
+          <dd>{tradeoff}</dd>
+        </div>
+      )}
+    </dl>
+  )}
+</section>
+
+<style>
+  .decision {
+    margin-block: var(--space-m);
+    padding: clamp(1rem, 0.7rem + 1.4vw, 1.75rem);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+  }
+  h3 {
+    font-size: var(--step-1);
+    font-variation-settings: 'opsz' 36;
+    margin: 0 0 var(--space-2xs) !important;
+  }
+  .what :global(p + p) {
+    margin-top: var(--space-xs);
+  }
+  .what :global(pre) {
+    margin-top: var(--space-xs);
+  }
+  dl {
+    display: grid;
+    gap: var(--space-xs);
+    margin-top: var(--space-s);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 40rem) {
+    dl:has(> div + div) {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-m);
+    }
+  }
+  dt {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+  dd {
+    margin: var(--space-3xs) 0 0;
+    font-size: var(--step--1);
+    color: var(--text);
+  }
+</style>

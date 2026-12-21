@@ -1,0 +1,321 @@
+---
+import Base from '../layouts/Base.astro';
+import { getLang, routes, useTranslations } from '../i18n/ui';
+import { resume } from '../data/resume';
+import { site } from '../data/site';
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const r = resume[lang];
+const other = lang === 'fr' ? 'en' : 'fr';
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
+---
+
+<Base title={t('resume.title')} description={`Yanis Kerriou — ${r.title}. ${t('site.description')}`} alternate={routes.resume[other]}>
+  <article class="cv wrap">
+    <header class="cv-head">
+      <h1>Yanis Kerriou</h1>
+      <p class="cv-title">{r.title}</p>
+      <ul class="contact">
+        <li>Valence, France</li>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><a href={site.linkedin} target="_blank" rel="me noopener">LinkedIn</a></li>
+        <li><a href="https://yanou.dev">yanou.dev</a></li>
+      </ul>
+    </header>
+
+    <section class="block" aria-labelledby="cv-skills">
+      <h2 id="cv-skills">{r.labels.skills}</h2>
+      <dl class="skills">
+        {r.skills.map((s) => (
+          <div>
+            <dt>{s.label}</dt>
+            <dd>{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="block" aria-labelledby="cv-experience">
+      <h2 id="cv-experience">{r.labels.experience}</h2>
+      {r.jobs.map((job) => (
+        <section class="job" aria-labelledby={`job-${slug(job.company)}`}>
+          <header class="job-head">
+            <p class="job-meta">{job.period}</p>
+            <h3 id={`job-${slug(job.company)}`}>
+              <span class="job-role">{job.role}</span>
+              <span class="job-company">{job.company}</span>
+            </h3>
+            <p class="job-city">{job.city}</p>
+          </header>
+          <div class="job-body">
+            <p class="job-subject">{job.subject}</p>
+            <p class="job-skills"><span class="label">{r.labels.stack}</span> {job.skills}</p>
+            {job.achievements.map((a) => (
+              <div class="ach">
+                <h4>{a.title}</h4>
+                <ul>
+                  {a.items.map((it) =>
+                    typeof it === 'string' ? (
+                      <li>{it}</li>
+                    ) : (
+                      <li>
+                        <span class="sub-label">{it.label}</span>
+                        <ul>{it.items.map((s) => <li>{s}</li>)}</ul>
+                      </li>
+                    ),
+                  )}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </section>
+
+    <div class="block extras">
+      <section aria-labelledby="cv-edu">
+        <h2 id="cv-edu">{r.labels.education}</h2>
+        <ul class="plain">
+          {r.education.map((e) => (
+            <li>
+              <span class="strong">{e.title}</span>
+              <span class="muted">{e.period} · {e.detail}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="cv-lang">
+        <h2 id="cv-lang">{r.labels.languages}</h2>
+        <ul class="plain">
+          {r.languages.map((l) => (
+            <li><span class="strong">{l.name}</span><span class="muted">{l.level}</span></li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="cv-more">
+        <h2 id="cv-more">{r.labels.more}</h2>
+        <dl class="plain">
+          {r.more.map((m) => (
+            <div>
+              <dt class="strong">{m.label}</dt>
+              <dd class="muted">{m.href ? <a href={m.href} {...(m.href.startsWith('https://yanou.dev') ? {} : { target: '_blank', rel: 'noopener' })}>{m.value}</a> : m.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .cv {
+    padding-block: var(--space-l) var(--space-2xl);
+  }
+  .cv-head {
+    padding-bottom: var(--space-l);
+  }
+  h1 {
+    font-size: var(--step-4);
+  }
+  .cv-title {
+    margin-top: var(--space-3xs);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--step-2);
+    color: var(--accent);
+    font-variation-settings: 'opsz' 48;
+  }
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-m);
+    margin-top: var(--space-s);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .contact a {
+    color: var(--text);
+  }
+
+  .block {
+    padding-top: var(--space-l);
+    margin-top: var(--space-l);
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-m);
+  }
+
+  /* Skills: a readable grid instead of a narrow side column */
+  .skills {
+    display: grid;
+    gap: var(--space-m) var(--space-l);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  }
+  .skills dt {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .skills dd {
+    margin: 0.25em 0 0;
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+
+  /* Experience: dates and company on the left, details on the right */
+  .job {
+    display: grid;
+    gap: var(--space-s) var(--space-xl);
+    padding-block: var(--space-l);
+  }
+  .job + .job {
+    border-top: 1px solid var(--line);
+  }
+  .job:first-of-type {
+    padding-top: 0;
+  }
+  @media (min-width: 52rem) {
+    .job {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+    .job-head {
+      position: sticky;
+      top: var(--space-m);
+      align-self: start;
+    }
+  }
+  .job-meta {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+  h3 {
+    display: grid;
+    gap: 0.2em;
+    margin-top: var(--space-2xs);
+    font-size: var(--step-1);
+    font-variation-settings: 'opsz' 36;
+    line-height: 1.2;
+  }
+  .job-company {
+    font-family: var(--font-sans);
+    font-size: var(--step-0);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .job-city {
+    margin-top: 0.2em;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .job-body {
+    max-width: 68ch;
+  }
+  .job-subject {
+    font-size: var(--step-0);
+  }
+  .job-skills {
+    margin-top: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .label {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--accent);
+    margin-right: 0.4em;
+  }
+  .ach {
+    margin-top: var(--space-m);
+  }
+  h4 {
+    font-family: var(--font-sans);
+    font-size: var(--step-0);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .ach ul {
+    margin-top: var(--space-2xs);
+    padding-left: 1.1em;
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+  .ach li {
+    margin-top: 0.45em;
+  }
+  .ach li::marker {
+    color: var(--accent);
+  }
+  .ach ul ul {
+    margin-top: 0.2em;
+    color: var(--text-muted);
+  }
+  .ach ul ul li {
+    margin-top: 0.25em;
+  }
+  .ach ul ul li::marker {
+    color: var(--line-strong);
+  }
+  .sub-label {
+    font-weight: 600;
+  }
+
+  /* Education, languages, more: three columns at the bottom */
+  .extras {
+    display: grid;
+    gap: var(--space-l) var(--space-xl);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .extras h2 {
+    font-size: var(--step-1);
+    margin-bottom: var(--space-s);
+  }
+  .plain {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .plain li,
+  .plain div {
+    display: grid;
+    gap: 0.15em;
+  }
+  .plain dd {
+    margin: 0;
+  }
+  .strong {
+    font-weight: 600;
+  }
+  .muted {
+    color: var(--text-muted);
+  }
+
+  @media print {
+    .block {
+      margin-top: 1rem;
+      padding-top: 1rem;
+    }
+    .job {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      padding-block: 1rem;
+      break-inside: avoid-page;
+    }
+    .job-head {
+      position: static;
+    }
+    .skills {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

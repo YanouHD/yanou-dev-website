@@ -1,0 +1,58 @@
+---
+/** Compact section header: serif title on the left, lede and optional link on the right. */
+interface Props {
+  id: string;
+  title: string;
+  lede?: string | undefined;
+  link?: { href: string; label: string } | undefined;
+}
+const { id, title, lede, link } = Astro.props;
+const external = link ? /^https?:\/\//.test(link.href) : false;
+---
+<header class="section-head">
+  <h2 id={id}>{title}</h2>
+  {(lede || link) && (
+    <div class="aside">
+      {lede && <p>{lede}</p>}
+      {link && (
+        <a class="arrow-link" href={link.href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+          {link.label} <span class="arrow" aria-hidden="true">{external ? '↗' : '→'}</span>
+        </a>
+      )}
+    </div>
+  )}
+</header>
+
+<style>
+  .section-head {
+    display: grid;
+    gap: var(--space-2xs) var(--space-l);
+    align-items: end;
+    padding-bottom: var(--space-s);
+    margin-bottom: var(--space-l);
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 48rem) {
+    .section-head {
+      grid-template-columns: auto 1fr;
+    }
+    .aside {
+      justify-self: end;
+      text-align: right;
+    }
+  }
+  h2 {
+    font-size: var(--step-3);
+    font-variation-settings: 'opsz' 72;
+  }
+  .aside {
+    display: grid;
+    gap: var(--space-3xs);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+    max-width: 38rem;
+  }
+  .aside .arrow-link {
+    justify-self: inherit;
+  }
+</style>

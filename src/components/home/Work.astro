@@ -1,0 +1,33 @@
+---
+import CaseCard from './CaseCard.astro';
+import SectionHead from '../SectionHead.astro';
+import { anchors, getLang, useTranslations } from '../../i18n/ui';
+import { getCaseStudies } from '../../lib/content';
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const id = anchors.work[lang];
+const studies = await getCaseStudies(lang);
+---
+
+<section class="section wrap" id={id} aria-labelledby={`${id}-title`}>
+  <SectionHead id={`${id}-title`} title={t('work.title')} lede={t('work.lede')} />
+  <div class="cards">
+    {studies.map((entry, i) => <CaseCard entry={entry} layout={i === 0 ? 'wide' : 'stack'} />)}
+  </div>
+</section>
+
+<style>
+  .cards {
+    display: grid;
+    gap: var(--space-m);
+  }
+  @media (min-width: 56rem) {
+    .cards {
+      grid-template-columns: 1fr 1fr;
+    }
+    .cards > :global(.wide) {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+lang: fr
+key: ai
+segment: ia-en-entreprise
+title: L’IA en entreprise
+kicker: Revue de code, ERP et assistant interne
+summary: Un agent de revue de code intégré à GitLab, un MCP interne pour l’ERP JD Edwards EnterpriseOne et Open WebUI pour le pôle R&D, pour introduire l’IA de façon progressive et maîtrisée.
+company: Crouzet
+role: Web Solutions Architect
+stack: [Claude Code, MCP, Open WebUI, Cline, Webhooks GitLab, JD Edwards]
+cover: merge-request
+order: 2
+---
+
+## Contexte
+
+Au départ, aucune IA dans l’entreprise : pas d’outil en place, pas d’abonnement cloud pour tout le monde. Nous avons commencé par des tests à petite échelle, avec quelques personnes, en essayant différents cas d’usage.
+
+## Mon rôle
+
+J’encadre l’introduction de l’IA chez Crouzet, de façon progressive et maîtrisée.
+
+- Création d’un agent de revue de code intégré à GitLab (Claude Code et webhooks GitLab), avec le serveur MCP associé.
+- Développement d’un MCP interne pour l’ERP JD Edwards EnterpriseOne, afin de l’intégrer dans une pipeline d’agents IA.
+- Mise en place d’Open WebUI pour le pôle R&D.
+
+## Contraintes
+
+- **Partir de zéro.** Aucun outil d’IA en place, et pas d’abonnement généralisé.
+- **Avancer à petite échelle.** Quelques personnes, plusieurs cas d’usage testés avant d’aller plus loin.
+- **Garder la maîtrise.** Tout se fait en local, chez nous.
+
+## Choix et compromis
+
+<Decision title="La revue de code dans GitLab">
+
+L’agent est déclenché par les webhooks GitLab et s’appuie sur Claude Code. Son serveur MCP GitLab lui permet d’agir directement dans la merge request : ajouter des commentaires, proposer des blocs de suggestion, valider la merge request.
+
+</Decision>
+
+<Figure name="ai" caption="une merge request déclenche l’agent, qui répond dans la merge request elle-même." />
+
+<Decision title="Un accès à l’ERP en lecture seule">
+
+Le MCP pour JD Edwards EnterpriseOne expose les données de l’ERP en lecture seule : les agents peuvent les consulter, pas les modifier. Il sert de point d’accès à des agents sur mesure, développés par une entreprise partenaire.
+
+</Decision>
+
+<Decision title="Open WebUI pour le pôle R&D">
+
+Le pôle R&D se connecte à Open WebUI avec son propre compte, via le SSO de l’entreprise. Il s’en sert pour générer de la documentation, et aussi comme assistant de code dans VS Code, avec Cline.
+
+</Decision>
+
+## Résultat
+
+De vrais cas d’usage, qui montrent une réelle utilité et un gain de temps. Nous sommes encore au début : tout est en cours de mise en place.

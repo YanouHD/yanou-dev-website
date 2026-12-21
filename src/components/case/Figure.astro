@@ -1,0 +1,42 @@
+---
+import Diagram, { type DiagramName } from '../diagrams/Diagram.astro';
+import { getLang, useTranslations } from '../../i18n/ui';
+
+interface Props { name: DiagramName; caption?: string }
+const { name, caption } = Astro.props;
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+---
+<figure class="case-figure">
+  <div class="frame">
+    <Diagram name={name} lang={lang} id={`fig-${name}`} />
+  </div>
+  <figcaption><span class="mono">{t('case.figure')}</span>{caption && <> · {caption}</>}</figcaption>
+</figure>
+
+<style>
+  .case-figure {
+    margin-block: var(--space-l);
+  }
+  .frame {
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 0.5rem + 2.5vw, 2.5rem) clamp(0.25rem, 0rem + 2vw, 2.5rem);
+    background-color: var(--bg);
+    background-image: radial-gradient(rgb(164 171 187 / 0.12) 1px, transparent 1px);
+    background-size: 16px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+  }
+  .frame :global(.dg) {
+    max-width: 26rem;
+  }
+  figcaption {
+    margin-top: var(--space-2xs);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  figcaption .mono {
+    color: var(--accent);
+  }
+</style>

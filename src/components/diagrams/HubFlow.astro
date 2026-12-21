@@ -1,0 +1,40 @@
+---
+import Node from './Node.astro';
+import Arrow from './Arrow.astro';
+import Defs from './Defs.astro';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang; id?: string | undefined }
+const { lang, id = 'dg-hubflow' } = Astro.props;
+const fr = lang === 'fr';
+const title = fr
+  ? 'Flux d’une requête. Dans le navigateur, le portail (hôte Module Federation) charge le front-end de l’application X. Les appels passent par l’API du Hub, qui sert de passerelle et vérifie les droits, puis relaie la requête à l’API de l’application X avec le JWT de l’utilisateur. L’API du Hub s’appuie sur le SSO et sur sa propre base. L’application X vérifie le JWT et n’accède qu’à sa propre base : elle n’a aucun accès à celle du Hub.'
+  : 'Request flow. In the browser, the portal (Module Federation host) loads application X’s front-end. Calls go through the Hub API, which acts as a gateway and checks rights, then forwards the request to application X’s API with the user’s JWT. The Hub API relies on SSO and its own database. Application X verifies the JWT and only reaches its own database: it has no access to the Hub’s.';
+---
+<svg class="dg" viewBox="0 0 320 300" role="img" aria-labelledby={`${id}-t`} xmlns="http://www.w3.org/2000/svg">
+  <title id={`${id}-t`}>{title}</title>
+  <Defs id={id} />
+  <rect class="dg-group" x="8" y="8" width="304" height="86" rx="10" />
+  <text class="dg-caption" x="20" y="28">{fr ? 'navigateur' : 'browser'}</text>
+  <Node x={20} y={38} w={130} h={44} label={fr ? 'Portail' : 'Portal'} sub={fr ? 'hôte MF' : 'MF host'} accent />
+  <Node x={170} y={38} w={130} h={44} label="App X" sub="remote MF" />
+  <Arrow id={id} d="M150 60 H166" />
+
+  <Arrow id={id} d="M85 94 V136" />
+  <text class="dg-caption" x="92" y="120">REST</text>
+
+  <line class="dg-divider" x1="160" y1="140" x2="160" y2="296" />
+  <text class="dg-caption is-accent" x="166" y="292">{fr ? 'isolation' : 'isolation'}</text>
+
+  <Node x={20} y={140} w={130} h={58} label="Hub API" sub={fr ? 'passerelle' : 'gateway'} sub2={fr ? 'droits' : 'rights'} accent />
+  <Node x={170} y={140} w={130} h={58} label="API App X" sub={fr ? 'vérifie le JWT' : 'verifies the JWT'} />
+  <Arrow id={id} d="M150 169 H166" />
+  <text class="dg-caption is-accent" x="158" y="134" text-anchor="middle">JWT</text>
+
+  <Node x={20} y={226} w={58} h={44} label="SSO" />
+  <Node x={92} y={226} w={58} h={44} label={fr ? 'BDD' : 'DB'} sub="hub" />
+  <Node x={190} y={226} w={90} h={44} label={fr ? 'BDD' : 'DB'} sub="app x" />
+  <Arrow id={id} d="M49 198 V222" />
+  <Arrow id={id} d="M121 198 V222" />
+  <Arrow id={id} d="M235 198 V222" />
+</svg>

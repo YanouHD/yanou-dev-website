@@ -1,0 +1,10 @@
+---
+/** Straight or polyline edge with an arrowhead at the end (and optionally the start). */
+interface Props {
+  d: string;
+  id: string;
+  both?: boolean;
+}
+const { d, id, both = false } = Astro.props;
+---
+<path class="dg-edge" d={d} marker-end={`url(#${id}-head)`} marker-start={both ? `url(#${id}-tail)` : undefined} />

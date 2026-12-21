@@ -1,0 +1,246 @@
+---
+import { Image } from 'astro:assets';
+import SectionHead from '../SectionHead.astro';
+import { anchors, formatPeriod, getLang, routes, useTranslations } from '../../i18n/ui';
+import { getCollaborations, getExperiences } from '../../lib/content';
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const experiences = await getExperiences(lang);
+const collaborations = await getCollaborations(lang);
+const id = anchors.path[lang];
+const education =
+  lang === 'fr'
+    ? [
+        { title: 'SUPINFO · Master of Engineering', period: '2016 – 2021' },
+        { title: 'Bac STI2D SIN', period: '2015' },
+      ]
+    : [
+        { title: 'SUPINFO · Master of Engineering', period: '2016 – 2021' },
+        { title: 'French baccalauréat, STI2D SIN', period: '2015' },
+      ];
+---
+
+<section class="section wrap" id={id} aria-labelledby={`${id}-title`}>
+  <SectionHead id={`${id}-title`} title={t('path.title')} link={{ href: routes.resume[lang], label: t('path.resume') }} />
+
+  <div class="layout">
+    <ol class="timeline">
+      {experiences.map((e) => (
+        <li class="item">
+          <div class="logo" aria-hidden="true">
+            <Image src={e.data.logo} alt="" width={40} height={40} />
+          </div>
+          <div class="text">
+            <h3>
+              <span class="role">{e.data.role}{e.data.stack && <span class="stack">{e.data.stack}</span>}</span>
+              <span class="company">{e.data.company} <span aria-hidden="true">·</span> <span class="city">{e.data.city}</span></span>
+            </h3>
+            <p class="period">{formatPeriod(lang, e.data.start, e.data.end)}</p>
+            <p class="summary">{e.data.summary}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <div class="side">
+      <div class="block">
+        <h3 class="block-title">{t('path.education')}</h3>
+        <ul class="edu">
+          {education.map((e) => (
+            <li>
+              <span>{e.title}</span>
+              <span class="period">{e.period}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="block collabs">
+        <h3 class="block-title">{t('path.collabs.title')}</h3>
+        <p class="block-lede">{t('path.collabs.lede')}</p>
+        <ul>
+          {collaborations.map((c) => (
+            <li>
+              <div class="logo small" aria-hidden="true">
+                <Image src={c.data.logo} alt="" width={32} height={32} densities={[1, 2]} />
+              </div>
+              <div>
+                <p class="c-name">{c.data.company}</p>
+                <p class="c-mission">{c.data.mission}</p>
+                <p class="c-role">{c.data.role}</p>
+                <p class="period">{formatPeriod(lang, c.data.start, c.data.end)}</p>
+                {c.data.testimonial && (
+                  <a class="arrow-link c-link" href={`#${anchors.testimonials[lang]}-${c.data.testimonial}`}>
+                    {t('path.collabs.testimonial')}<span class="visually-hidden"> — {c.data.company}</span>
+                    <span class="arrow" aria-hidden="true">↓</span>
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: grid;
+    gap: var(--space-l);
+  }
+  @media (min-width: 60rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .side {
+      position: sticky;
+      top: var(--space-m);
+    }
+  }
+  .timeline {
+    list-style: none;
+    padding: 0;
+  }
+  .item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-s);
+    padding-block: var(--space-s);
+  }
+  .item + .item {
+    border-top: 1px solid var(--line);
+  }
+  .item:first-child {
+    padding-top: 0;
+  }
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 5px;
+    background: var(--chip);
+    border-radius: var(--radius-m);
+  }
+  .logo.small {
+    width: 36px;
+    height: 36px;
+    padding: 3px;
+    flex: none;
+  }
+  .logo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    /* white logo backgrounds blend into the chip colour */
+    mix-blend-mode: multiply;
+    border-radius: 4px;
+  }
+  h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-xs);
+    font-size: var(--step-1);
+    font-variation-settings: 'opsz' 36;
+    line-height: 1.25;
+  }
+  .stack {
+    margin-left: 0.6em;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .company {
+    flex-basis: 100%;
+    margin-top: 0.15em;
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .city {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .period {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    margin-top: 0.15em;
+  }
+  .summary {
+    margin-top: var(--space-2xs);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+    max-width: 62ch;
+  }
+  .side {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .block {
+    padding: var(--space-m);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+  }
+  .block-title {
+    font-size: var(--step-1);
+  }
+  .block-lede {
+    margin-top: var(--space-3xs);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+  .edu {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+  .edu li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-xs);
+    font-size: var(--step--1);
+  }
+  .edu .period {
+    margin: 0;
+  }
+  .collabs ul {
+    display: grid;
+    gap: var(--space-m);
+    margin-top: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .collabs li {
+    display: flex;
+    gap: var(--space-xs);
+    font-size: var(--step--1);
+  }
+  .c-name {
+    font-weight: 600;
+    font-size: var(--step-0);
+  }
+  .c-role {
+    color: var(--text-muted);
+  }
+  .c-link {
+    margin-top: var(--space-2xs);
+  }
+  .c-link:hover .arrow {
+    transform: translateY(3px);
+  }
+</style>

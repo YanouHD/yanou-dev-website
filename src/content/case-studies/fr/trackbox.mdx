@@ -1,0 +1,52 @@
+---
+lang: fr
+key: trackbox
+segment: trackbox
+title: Trackbox
+kicker: Data visualisation des promesses de livraison
+summary: Une application web de data visualisation pour suivre les promesses de livraison, dont j’ai développé le front-end de zéro.
+company: Decathlon
+period: mars 2023 – nov. 2025
+role: Développeur full-stack
+stack: [React, TypeScript, Vite, React Query, GitHub Actions, Kubernetes]
+cover: dashboard
+order: 3
+---
+
+## Contexte
+
+Chez Decathlon, les delivery managers de chaque pays suivent les statistiques des promesses de livraison : transporteurs, fulfillers, etc. Trackbox est l’application web qui leur permet de les visualiser.
+
+## Mon rôle
+
+J’étais le seul développeur front-end, aux côtés d’une équipe back-end de trois à quatre personnes. J’ai développé l’application de zéro.
+
+- Initialisation du projet avec Vite, typage strict avec TypeScript, et développement de toute l’interface à partir des maquettes.
+- Pipelines CI/CD avec GitHub Actions et déploiement sur Kubernetes, en pré-production et en production.
+- Côté back-end : montée en compétence sur Spring Boot, nouveaux endpoints pour le front-end, tests Cucumber.
+- Scrum en sprints de trois semaines, et pair programming.
+
+## Contraintes
+
+- **Une interface intuitive** pour lire des données denses : plusieurs types de visualisations, du filtrage, des tableaux.
+- **Des maquettes imposées.** Un cadre fixé en amont, et un vrai atout : il a permis de travailler vite et efficacement.
+- **Des règles de qualité.** Les quality gates SonarCloud et des règles strictes sur les GitHub Actions, pour livrer un code fiable et durable.
+
+## Choix et compromis
+
+<Decision
+  title="Un cache court, au plus près de l’utilisateur"
+  why="Éviter de refaire les mêmes requêtes à chaque filtre ou changement de vue."
+  tradeoff="Garder des données fraîches : le cache ne dure que quelques minutes, au sein d’une même session."
+>
+
+React Query garde les réponses en cache quelques minutes pendant la session de l’utilisateur. Couplé à un cache côté PostgreSQL, ce fonctionnement s’est révélé très efficace.
+
+</Decision>
+
+## Résultat
+
+Des retours très positifs, et une mise en production rapide.
+
+> « Il a joué un rôle clé en développant intégralement un nouveau front-end en React (from scratch). »
+> — Jean-Baptiste Leroux, Engineering Manager à Decathlon

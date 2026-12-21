@@ -1,0 +1,15 @@
+---
+/* Preview visual of a case study: the architecture diagram for Crouzet Hub,
+   a decorative illustration for the others. */
+import Diagram from '../diagrams/Diagram.astro';
+import Dashboard from '../illustrations/Dashboard.astro';
+import MergeRequest from '../illustrations/MergeRequest.astro';
+import type { Lang } from '../../i18n/ui';
+
+export type CoverName = 'crouzet-hub' | 'merge-request' | 'dashboard';
+interface Props { name: CoverName; lang: Lang; id?: string | undefined }
+const { name, lang, id } = Astro.props;
+---
+{name === 'crouzet-hub' && <Diagram name="crouzet-hub" lang={lang} id={id} />}
+{name === 'merge-request' && <MergeRequest />}
+{name === 'dashboard' && <Dashboard id={id} />}

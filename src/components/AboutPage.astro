@@ -1,0 +1,136 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import photo from '../assets/photos/fishing.jpg';
+import { getLang, routes, useTranslations, caseStudyPath } from '../i18n/ui';
+import { appStoreProfile } from '../data/projects';
+import { site } from '../data/site';
+import { links } from '../data/side';
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const other = lang === 'fr' ? 'en' : 'fr';
+const fr = lang === 'fr';
+const hackerone = 'https://hackerone.com/yanouhd';
+---
+
+<Base title={t('about.title')} alternate={routes.about[other]}>
+  <article class="about wrap">
+    <div class="grid">
+      <div class="text">
+        <h1>{t('about.title')}</h1>
+        {fr ? (
+          <>
+            <p class="lead">Je m’appelle Yanis Kerriou. Je suis Web Solutions Architect chez Crouzet, à Valence, où je construis le portail applicatif interne et où j’accompagne l’arrivée de l’IA.</p>
+            <p>J’ai commencé en 2018 chez GAC Software, à Lyon, pendant mes études à SUPINFO : j’y ai développé la première application mobile de l’entreprise, en React Native. Ensuite, une mission pour la Banque Nationale du Canada à Montréal, puis Decathlon à Lille, où j’ai développé de zéro le front-end de <a href={caseStudyPath('fr', 'trackbox')}>Trackbox</a>. Depuis décembre 2025, je suis chez Crouzet.</p>
+            <h2>À côté du travail</h2>
+            <ul>
+              <li>Des jeux iOS publiés sur l’App Store : Toss it, Janken, Airstar et 1000 km/h. <a href={appStoreProfile} target="_blank" rel="noopener">Voir sur l’App Store</a></li>
+              <li>Du bug bounty sur <a href={hackerone} target="_blank" rel="noopener">HackerOne (@yanouhd)</a> : une <a href={links.reddit} target="_blank" rel="noopener">faille IDOR chez Reddit</a> en 2021, et mon nom dans les <a href={links.apple} target="_blank" rel="noopener">remerciements d’Apple</a> pour la sécurité de ses serveurs web, en mai et en juillet 2026.</li>
+              <li>Des conférences : Apple WWDC22 à Cupertino (<a href={links.wwdc} target="_blank" rel="noopener">mon article</a>), React.NotAConf, BlendWebMix.</li>
+              <li>De la veille sur Medium et DEV.to.</li>
+            </ul>
+          </>
+        ) : (
+          <>
+            <p class="lead">My name is Yanis Kerriou. I’m a Web Solutions Architect at Crouzet, in Valence, France, where I build the internal application portal and help bring AI into the company.</p>
+            <p>I started in 2018 at GAC Software, in Lyon, while studying at SUPINFO: I built the company’s first mobile application there, in React Native. Then came an engagement for National Bank of Canada in Montréal, and Decathlon in Lille, where I built the <a href={caseStudyPath('en', 'trackbox')}>Trackbox</a> front-end from scratch. I’ve been at Crouzet since December 2025.</p>
+            <h2>Outside of work</h2>
+            <ul>
+              <li>iOS games published on the App Store: Toss it, Janken, Airstar and 1000 km/h. <a href={appStoreProfile} target="_blank" rel="noopener">See them on the App Store</a></li>
+              <li>Bug bounty on <a href={hackerone} target="_blank" rel="noopener">HackerOne (@yanouhd)</a>: an <a href={links.reddit} target="_blank" rel="noopener">IDOR at Reddit</a> in 2021, and my name in <a href={links.apple} target="_blank" rel="noopener">Apple’s web server security acknowledgements</a> in May and July 2026.</li>
+              <li>Conferences: Apple WWDC22 in Cupertino (<a href={links.wwdc} target="_blank" rel="noopener">my article</a>), React.NotAConf, BlendWebMix.</li>
+              <li>Keeping up through Medium and DEV.to.</li>
+            </ul>
+          </>
+        )}
+      </div>
+
+      <aside class="side">
+        <Image class="photo" src={photo} alt={t('about.photo.alt')} widths={[360, 560, 840]} sizes="(min-width: 60rem) 22rem, 100vw" loading="eager" />
+        <dl class="facts">
+          <div><dt>{fr ? 'Basé à' : 'Based in'}</dt><dd>Valence, France</dd></div>
+          <div><dt>{fr ? 'Langues' : 'Languages'}</dt><dd>{fr ? 'Français (maternel), anglais (avancé)' : 'French (native), English (advanced)'}</dd></div>
+          <div><dt>{fr ? 'Formation' : 'Education'}</dt><dd>SUPINFO, Master of Engineering (2016 – 2021)</dd></div>
+          <div><dt>Contact</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+          <div><dt>{fr ? 'Ailleurs' : 'Elsewhere'}</dt><dd><a href={site.linkedin} target="_blank" rel="me noopener">LinkedIn</a> · <a href={site.x} target="_blank" rel="me noopener">X</a></dd></div>
+        </dl>
+        <p><a class="arrow-link" href={routes.resume[lang]}>{fr ? 'Voir le CV' : 'See the resume'} <span class="arrow" aria-hidden="true">→</span></a></p>
+      </aside>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .about {
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  .grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  @media (min-width: 60rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      gap: var(--space-2xl);
+      align-items: start;
+    }
+    .side {
+      position: sticky;
+      top: var(--space-m);
+    }
+  }
+  .text {
+    max-width: var(--measure);
+  }
+  h1 {
+    font-size: var(--step-4);
+    margin-bottom: var(--space-m);
+  }
+  .lead {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    font-variation-settings: 'opsz' 48;
+    line-height: 1.35;
+  }
+  .text p + p {
+    margin-top: var(--space-s);
+  }
+  h2 {
+    font-size: var(--step-2);
+    margin-top: var(--space-l);
+    margin-bottom: var(--space-s);
+  }
+  ul {
+    padding-left: 1.2em;
+  }
+  li + li {
+    margin-top: var(--space-2xs);
+  }
+  li::marker {
+    color: var(--accent);
+  }
+  .side {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .photo {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-l);
+  }
+  .facts {
+    display: grid;
+    gap: var(--space-xs);
+    font-size: var(--step--1);
+  }
+  dt {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  dd {
+    margin: 0.1em 0 0;
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+import CrouzetHub from './CrouzetHub.astro';
+import HubFlow from './HubFlow.astro';
+import HubMonorepo from './HubMonorepo.astro';
+import HubInfra from './HubInfra.astro';
+import Ai from './Ai.astro';
+import type { Lang } from '../../i18n/ui';
+
+export type DiagramName = 'crouzet-hub' | 'hub-flow' | 'hub-monorepo' | 'hub-infra' | 'ai';
+interface Props { name: DiagramName; lang: Lang; id?: string | undefined }
+const { name, lang, id } = Astro.props;
+---
+{name === 'crouzet-hub' && <CrouzetHub lang={lang} id={id} />}
+{name === 'hub-flow' && <HubFlow lang={lang} id={id} />}
+{name === 'hub-monorepo' && <HubMonorepo lang={lang} id={id} />}
+{name === 'hub-infra' && <HubInfra lang={lang} id={id} />}
+{name === 'ai' && <Ai lang={lang} id={id} />}

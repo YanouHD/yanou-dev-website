@@ -1,0 +1,114 @@
+---
+lang: en
+key: crouzet-hub
+segment: crouzet-hub
+title: Crouzet Hub
+kicker: Internal application portal
+summary: A micro-frontend portal, built from scratch, so that teams and contractors can develop and deploy their business applications independently, on highly available on-premise infrastructure.
+company: Crouzet
+period: Since Dec 2025
+role: Web Solutions Architect
+stack: [Module Federation, Nx, React, NestJS, Prisma, PostgreSQL, Nomad, Consul, Vault, Patroni, GitLab CI/CD]
+cover: crouzet-hub
+order: 1
+---
+
+## Context
+
+Before the Hub, Crouzet’s internal tools ran on a DotNetNuke portal: unintuitive interfaces, limited features, and no in-house development skills to improve it.
+
+Crouzet Hub replaces it. It is a single entry point to the company’s services, available internally only, with role and rights management, and business applications built to fit what users actually need.
+
+## My role
+
+I was hired as the first in-house web developer, to start the portal and lay the foundations of a web practice.
+
+- Designing the architecture, from how the applications are split up down to the infrastructure.
+- Building the portal: React front-end, NestJS API, authentication and rights management.
+- Setting up the highly available infrastructure and the GitLab CI/CD pipelines.
+- Technical and operations documentation.
+- Technical governance of the project and management of the contractors who build business applications.
+
+## Constraints
+
+- **On-premise.** The industry sets the rules: little cloud, sensitive projects, and an already large on-premise infrastructure.
+- **Several teams, contractors included.** Each application must be developed and deployed without waiting for the others.
+- **Quality requirements.** Crouzet works in aerospace and other regulated industries: I deployed SonarQube and defined quality gates in the CI.
+- **Controlled access.** The portal is only reachable internally, and every action in an application requires a right.
+
+<Figure name="hub-flow" caption="the portal loads the applications; their APIs can only be reached through the Hub’s gateway." />
+
+## Choices and trade-offs
+
+<Decision
+  title="A micro-frontend portal"
+  why="Being able to work on each application separately, and having a truly modular portal."
+  tradeoff="Dependencies shared as singletons require compatible versions between the portal and the applications. And for now, micro-frontend code is served directly: a planned change will route it through the gateway, for stricter rights control."
+>
+
+The portal is a Module Federation host. It asks the API for the applications the user is allowed to use, then registers and loads those micro-frontends at runtime. A new application can therefore be deployed without redeploying the portal.
+
+Common dependencies (React, internal libraries) are shared so they are not downloaded twice. Only the router is not: each application handles its own navigation.
+
+</Decision>
+
+<Decision
+  title="The Hub as a gateway"
+  why="Application APIs are never exposed to users: everything goes through a single checkpoint."
+  tradeoff="A service-oriented approach, REST only, without going all the way to a strict microservices architecture."
+>
+
+Every call to an application’s API goes through the Hub API. It checks that the user has access to that application, then forwards the request to the right service along with the user’s token.
+
+</Decision>
+
+<Decision
+  title="Rights carried by the token"
+  why="Each application checks rights on its own, without ever touching the Hub’s database: applications are truly isolated."
+  tradeoff="A change in rights applies at the next token refresh, which is at most 15 minutes with the default settings."
+>
+
+Sign-in goes through the company SSO (OAuth2). On first sign-in, an account is created with a guest role. A role is just a set of rights, and each right maps to one specific action in an application.
+
+The user’s rights are written into a short-lived JWT, signed with a private key. Each application verifies it with the public key and protects its routes with a simple decorator:
+
+```ts
+@Get()
+@RequireRights(['app:list-items'])
+async listItems() { /* … */ }
+```
+
+The Hub has a single database (users, roles, rights, applications). Each application has its own, which only it can reach.
+
+</Decision>
+
+<Decision
+  title="An Nx monorepo with strict rules"
+  why="Sharing code, aligning standards, and guaranteeing a strict contract between each application’s front-end and back-end."
+>
+
+The repository separates front-ends, back-ends and two kinds of libraries: packages common to all fronts or all backs, and one shared package per application (DTOs, rights catalogue). The import rules fit in two lines (see the diagram below).
+
+Two Nx generators complete the setup: one creates a new application (front, back and shared package) in a single command, the other generates the GitLab pipeline so that only the projects affected by a merge request are built and redeployed.
+
+</Decision>
+
+<Figure name="hub-monorepo" caption="a front only imports client-common and its shared package; a back, only server-common and its own." />
+
+<Decision
+  title="Nomad rather than Kubernetes"
+  why="Avoiding the Kubernetes learning curve. The HashiCorp stack covers our needs, high availability in particular."
+  tradeoff="In its open-source version, Nomad has no namespaces (they are Enterprise-only): each node’s scope and environment are defined through configuration."
+>
+
+The infrastructure is spread across several sites. Orchestration nodes run Nomad, Consul and Vault for secrets. Application nodes run the containers, in staging and production. Database nodes form a PostgreSQL cluster with Patroni, behind HAProxy: if a node fails, a new leader is elected and data catches up when the node comes back.
+
+Each application exposes a health endpoint, which the orchestrator uses to validate a deployment.
+
+</Decision>
+
+<Figure name="hub-infra" caption="the same layout on every site, with no server names or real topology." />
+
+## Outcome
+
+The Hub is in production with three business applications. It is still very early: the portal keeps evolving, and new applications are added without touching its core.

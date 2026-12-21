@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import CaseCard from '../home/CaseCard.astro';
+import { getLang, routes, useTranslations } from '../../i18n/ui';
+import { getCaseStudies } from '../../lib/content';
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const other = lang === 'fr' ? 'en' : 'fr';
+const studies = await getCaseStudies(lang);
+---
+<Base title={t('case.index.title')} description={t('case.index.lede')} alternate={routes.caseStudies[other]}>
+  <div class="wrap page">
+    <header class="head">
+      <h1>{t('case.index.title')}</h1>
+      <p class="lead">{t('case.index.lede')}</p>
+    </header>
+    <div class="cards">
+      {studies.map((entry, i) => <CaseCard entry={entry} layout={i === 0 ? 'wide' : 'stack'} headingLevel="h2" />)}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  .head {
+    margin-bottom: var(--space-l);
+  }
+  h1 {
+    font-size: var(--step-4);
+  }
+  .lead {
+    margin-top: var(--space-xs);
+    color: var(--text-muted);
+    font-size: var(--step-1);
+    max-width: 46ch;
+  }
+  .cards {
+    display: grid;
+    gap: var(--space-m);
+  }
+  @media (min-width: 56rem) {
+    .cards {
+      grid-template-columns: 1fr 1fr;
+    }
+    .cards > :global(.wide) {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

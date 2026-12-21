@@ -1,0 +1,198 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../../assets/photos/yanis.png';
+import { anchors, formatMonth, getLang, routes, useTranslations } from '../../i18n/ui';
+import { getExperiences } from '../../lib/content';
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+// Current position = the experience with no end date
+const current = (await getExperiences(lang)).find((e) => !e.data.end);
+---
+
+<section class="hero wrap" aria-labelledby="hero-name">
+  <div class="intro rise">
+    <div class="identity">
+      <Image class="avatar" src={portrait} alt={t('hero.photo.alt')} width={72} height={72} densities={[1, 2]} loading="eager" fetchpriority="high" />
+      <div>
+        <h1 id="hero-name">Yanis Kerriou</h1>
+        <p class="role"><span>{t('hero.role')}</span> <span class="loc"><span class="sep" aria-hidden="true">· </span>{t('hero.location')}</span></p>
+      </div>
+    </div>
+    <p class="lead">{t('hero.intro')}</p>
+    <p class="actions">
+      <a class="btn btn-primary" href={`#${anchors.contact[lang]}`}>{t('hero.cta.contact')}</a>
+      <a class="btn btn-ghost" href={routes.about[lang]}>{t('hero.cta.about')}</a>
+      <a class="btn btn-ghost" href={routes.resume[lang]}>{t('hero.cta.resume')}</a>
+    </p>
+  </div>
+
+  {current && (
+    <aside class="now rise" style="--i: 1" aria-labelledby="now-title">
+      <p class="now-label mono" id="now-title"><span class="dot" aria-hidden="true"></span>{t('hero.now')}</p>
+      <div class="job">
+        <div class="logo" aria-hidden="true">
+          <Image src={current.data.logo} alt="" width={56} height={56} />
+        </div>
+        <div>
+          <p class="company">{current.data.company}</p>
+          <p class="job-role">{current.data.role}</p>
+        </div>
+      </div>
+      <p class="job-meta">{t('hero.now.since')} {formatMonth(lang, current.data.start)} · {current.data.city}</p>
+    </aside>
+  )}
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    gap: var(--space-l);
+    align-items: center;
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  @media (min-width: 56rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding-block: var(--space-xl) var(--space-xl);
+    }
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+  .avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    flex: none;
+    box-shadow: 0 0 0 1px var(--line), 0 0 0 4px var(--bg), 0 0 0 5px var(--line);
+  }
+  h1 {
+    font-size: var(--step-4);
+    font-weight: 500;
+    font-variation-settings: 'opsz' 96;
+    line-height: 1;
+  }
+  .role {
+    margin-top: var(--space-3xs);
+    font-weight: 500;
+    font-size: var(--step--1);
+  }
+  .loc {
+    color: var(--text-muted);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  @media (max-width: 30rem) {
+    .role > span { display: block; }
+    .sep { display: none; }
+  }
+  .lead {
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--text-muted);
+    max-width: 40ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-m);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.65em 1.15em;
+    border-radius: 999px;
+    font-weight: 550;
+    font-size: var(--step--1);
+    text-decoration: none;
+    transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease), border-color var(--duration) var(--ease);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .btn-primary:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .btn-ghost {
+    border: 1px solid var(--line);
+    color: var(--text);
+  }
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .now {
+    padding: var(--space-m);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+  }
+  .now-label {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .job {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    margin-top: var(--space-s);
+  }
+  .logo {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 64px;
+    height: 64px;
+    padding: 8px;
+    background: var(--chip);
+    border-radius: var(--radius-m);
+  }
+  .logo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    /* white logo backgrounds blend into the chip colour */
+    mix-blend-mode: multiply;
+  }
+  @media (max-width: 30rem) {
+    .logo { width: 48px; height: 48px; padding: 6px; }
+  }
+  .company {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    font-variation-settings: 'opsz' 48;
+    line-height: 1.1;
+  }
+  .job-role {
+    margin-top: var(--space-3xs);
+    font-weight: 500;
+  }
+  .job-meta {
+    margin-top: var(--space-s);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--line);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+</style>

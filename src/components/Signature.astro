@@ -1,0 +1,20 @@
+---
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+<span class:list={['signature', className]}>yanou<span class="sig-dot">.</span>dev<span class="sig-paren">()</span></span>
+
+<style>
+  .signature {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--step--1);
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .sig-dot,
+  .sig-paren {
+    color: var(--accent);
+  }
+</style>

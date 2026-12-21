@@ -1,0 +1,32 @@
+---
+import Node from './Node.astro';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang; id?: string | undefined }
+const { lang, id = 'dg-infra' } = Astro.props;
+const fr = lang === 'fr';
+const title = fr
+  ? 'Infrastructure générique, reproduite sur plusieurs sites. Un nœud d’orchestration (Nomad server, Consul server, Vault pour les secrets), des nœuds applicatifs (Nomad client avec Docker, agent Consul) et un nœud de base de données (HAProxy vers le leader, PostgreSQL avec Patroni, agent Consul).'
+  : 'Generic infrastructure, replicated across several sites. An orchestration node (Nomad server, Consul server, Vault for secrets), application nodes (Nomad client with Docker, Consul agent) and a database node (HAProxy to the leader, PostgreSQL with Patroni, Consul agent).';
+---
+<svg class="dg" viewBox="0 0 320 262" role="img" aria-labelledby={`${id}-t`} xmlns="http://www.w3.org/2000/svg">
+  <title id={`${id}-t`}>{title}</title>
+  <rect class="dg-group" x="20" y="20" width="292" height="232" rx="12" opacity="0.5" />
+  <rect class="dg-group" x="14" y="14" width="292" height="232" rx="12" opacity="0.75" />
+  <rect class="dg-box" x="8" y="8" width="292" height="232" rx="12" style="fill: var(--surface)" />
+  <text class="dg-caption is-accent" x="20" y="28">{fr ? 'site · × plusieurs' : 'site · × several'}</text>
+
+  <text class="dg-caption" x="20" y="50">{fr ? 'orchestration' : 'orchestration'}</text>
+  <Node x={20} y={58} w={82} h={44} label="Nomad" sub="server" accent />
+  <Node x={110} y={58} w={82} h={44} label="Consul" sub="server" accent />
+  <Node x={200} y={58} w={88} h={44} label="Vault" sub={fr ? 'secrets' : 'secrets'} accent />
+
+  <text class="dg-caption" x="20" y="124">{fr ? 'applications · staging / prod' : 'applications · staging / prod'}</text>
+  <Node x={20} y={132} w={128} h={44} label="Nomad" sub="client · docker" />
+  <Node x={160} y={132} w={128} h={44} label="Consul" sub="agent" />
+
+  <text class="dg-caption" x="20" y="198">{fr ? 'base de données' : 'database'}</text>
+  <Node x={20} y={204} w={82} h={30} label="HAProxy" />
+  <Node x={110} y={204} w={82} h={30} label="Patroni" />
+  <Node x={200} y={204} w={88} h={30} label="Consul" />
+</svg>

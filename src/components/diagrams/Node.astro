@@ -1,0 +1,24 @@
+---
+interface Props {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label: string;
+  sub?: string | undefined;
+  sub2?: string | undefined;
+  accent?: boolean;
+  mono?: boolean;
+}
+const { x, y, w, h, label, sub, sub2, accent = false, mono = false } = Astro.props;
+const cx = x + w / 2;
+const lines = 1 + (sub ? 1 : 0) + (sub2 ? 1 : 0);
+// Vertically center the text block (label 13px, subs 11px, 17px line gap)
+const top = y + h / 2 - ((lines - 1) * 17) / 2 + 4.5;
+---
+<g>
+  <rect class:list={['dg-box', { 'is-accent': accent }]} x={x} y={y} width={w} height={h} rx="8" />
+  <text class:list={['dg-label', { 'is-mono': mono }]} x={cx} y={top}>{label}</text>
+  {sub && <text class="dg-sub" x={cx} y={top + 17}>{sub}</text>}
+  {sub2 && <text class="dg-sub" x={cx} y={top + 34}>{sub2}</text>}
+</g>

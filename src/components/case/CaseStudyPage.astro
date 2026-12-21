@@ -1,0 +1,329 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Figure from './Figure.astro';
+import Cover from './Cover.astro';
+import Decision from './Decision.astro';
+import { caseStudyPath, getLang, routes, useTranslations } from '../../i18n/ui';
+import { getCaseStudies } from '../../lib/content';
+import { getCollection } from 'astro:content';
+
+interface Props { entry: CollectionEntry<'caseStudies'> }
+const { entry } = Astro.props;
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const d = entry.data;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+
+const other = lang === 'fr' ? 'en' : 'fr';
+const twin = (await getCollection('caseStudies', ({ data }) => data.lang === other && data.key === d.key))[0];
+const alternate = twin ? caseStudyPath(other, twin.data.segment) : routes.caseStudies[other];
+
+const all = await getCaseStudies(lang);
+const idx = all.findIndex((e) => e.id === entry.id);
+const next = all.length > 1 ? all[(idx + 1) % all.length] : undefined;
+---
+
+<Base title={d.title} description={d.summary} alternate={alternate} noindex={d.draft}>
+  <article class="case wrap">
+    {d.draft && <p class="draft-banner" role="note"><span class="draft-badge">{t('work.draft')}</span> {t('case.draft.banner')}</p>}
+
+    <p class="back"><a class="arrow-link" href={routes.caseStudies[lang]}><span class="arrow" aria-hidden="true">←</span> {t('case.back')}</a></p>
+
+    <div class="intro">
+      <header class="head">
+      <p class="kicker">{d.kicker}</p>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.summary}</p>
+      <dl class="meta">
+        <div><dt>{t('case.company')}</dt><dd>{d.company}</dd></div>
+        {d.period && <div><dt>{t('case.period')}</dt><dd>{d.period}</dd></div>}
+        <div><dt>{t('case.role')}</dt><dd>{d.role}</dd></div>
+        <div class="stack"><dt>{t('case.stack')}</dt><dd><ul class="tags">{d.stack.map((s) => <li>{s}</li>)}</ul></dd></div>
+      </dl>
+    </header>
+
+    <div class="hero-fig">
+      {d.cover === 'crouzet-hub' ? <Figure name="crouzet-hub" /> : <div class="cover-frame"><Cover name={d.cover} lang={lang} id="cover" /></div>}
+    </div>
+    </div>
+
+    <div class="layout">
+      <nav class="toc" aria-label={t('case.toc')}>
+        <p class="toc-title mono">{t('case.toc')}</p>
+        <ol>
+          {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+        </ol>
+      </nav>
+      <div class="prose">
+        <Content components={{ Figure, Decision }} />
+      </div>
+    </div>
+
+    {next && (
+      <nav class="next" aria-label={t('case.next')}>
+        <a href={caseStudyPath(lang, next.data.segment)}>
+          <span class="next-label mono">{t('case.next')}</span>
+          <span class="next-title">{next.data.title} <span class="arrow" aria-hidden="true">→</span></span>
+          <span class="next-kicker">{next.data.kicker}</span>
+        </a>
+      </nav>
+    )}
+  </article>
+</Base>
+
+<style>
+  .case {
+    padding-block: var(--space-m) var(--space-xl);
+  }
+  .draft-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-bottom: var(--space-m);
+    padding: var(--space-xs) var(--space-s);
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius-m);
+    font-size: var(--step--1);
+  }
+  .head {
+    max-width: 52rem;
+  }
+  /* Title block on the left, preview visual on the right (wide screens) */
+  @media (min-width: 64rem) {
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+    .intro .hero-fig {
+      margin-top: 0;
+    }
+  }
+  .back {
+    font-size: var(--step--1);
+    margin-bottom: var(--space-l);
+  }
+  .back .arrow-link:hover .arrow {
+    transform: translateX(-4px);
+  }
+  .kicker {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+  h1 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-4);
+    font-variation-settings: 'opsz' 96;
+  }
+  .lead {
+    margin-top: var(--space-s);
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--text-muted);
+    max-width: 46ch;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-l);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--line);
+  }
+  .meta > div {
+    flex: none;
+    max-width: 100%;
+  }
+  .meta .stack {
+    flex-basis: 100%;
+  }
+  dt {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  dd {
+    margin: var(--space-3xs) 0 0;
+  }
+  .hero-fig {
+    margin-top: var(--space-l);
+  }
+  .hero-fig :global(.case-figure) {
+    margin-block: 0;
+  }
+  .cover-frame {
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 0.5rem + 2.5vw, 2.5rem) clamp(0.25rem, 0rem + 2vw, 2.5rem);
+    background-color: var(--bg);
+    background-image: radial-gradient(rgb(164 171 187 / 0.12) 1px, transparent 1px);
+    background-size: 16px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+  }
+  .cover-frame :global(.il) {
+    max-width: 26rem;
+  }
+  .layout {
+    display: grid;
+    gap: var(--space-l);
+    margin-top: var(--space-xl);
+  }
+  .toc {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .layout {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      gap: var(--space-2xl);
+    }
+    .toc {
+      display: block;
+      position: sticky;
+      top: var(--space-m);
+      align-self: start;
+    }
+  }
+  .toc-title {
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+  .toc ol {
+    margin-top: var(--space-xs);
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--space-3xs);
+    border-left: 1px solid var(--line);
+  }
+  .toc a {
+    display: block;
+    padding: 0.2em 0 0.2em var(--space-s);
+    margin-left: -1px;
+    border-left: 1px solid transparent;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .toc a:hover {
+    color: var(--text);
+    border-left-color: var(--accent);
+  }
+
+  .prose {
+    max-width: var(--measure);
+  }
+  .prose :global(h2) {
+    font-size: var(--step-3);
+    font-variation-settings: 'opsz' 72;
+    margin-top: var(--space-xl);
+    margin-bottom: var(--space-s);
+    scroll-margin-top: var(--space-m);
+  }
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol),
+  .prose :global(blockquote),
+  .prose :global(pre) {
+    margin-top: var(--space-s);
+  }
+  .prose :global(h2 + p),
+  .prose :global(h2 + ul) {
+    margin-top: 0;
+  }
+  .prose :global(ul) {
+    padding-left: 1.2em;
+  }
+  .prose :global(li + li) {
+    margin-top: var(--space-2xs);
+  }
+  .prose :global(li::marker) {
+    color: var(--accent);
+  }
+  .prose :global(strong) {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .prose :global(:not(pre) > code) {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    padding: 0.1em 0.35em;
+    background: var(--surface-raised);
+    border-radius: 4px;
+  }
+  .prose :global(pre) {
+    padding: var(--space-s);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    font-size: var(--step--1);
+    line-height: 1.55;
+    overflow-x: auto;
+  }
+  .prose :global(pre code) {
+    font-family: var(--font-mono);
+  }
+  .prose :global(blockquote) {
+    padding-left: var(--space-s);
+    border-left: 2px solid var(--accent);
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    font-style: italic;
+    line-height: 1.45;
+  }
+  .prose :global(blockquote p + p) {
+    margin-top: var(--space-2xs);
+    font-family: var(--font-sans);
+    font-style: normal;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .next {
+    margin-top: var(--space-2xl);
+  }
+  .next a {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-m);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    text-decoration: none;
+    transition: border-color var(--duration) var(--ease);
+  }
+  .next a:hover {
+    color: var(--text);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  }
+  .next-label {
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+  .next-title {
+    font-family: var(--font-serif);
+    font-size: var(--step-3);
+    font-variation-settings: 'opsz' 72;
+    line-height: 1.1;
+  }
+  .next .arrow {
+    display: inline-block;
+    transition: transform var(--duration) var(--ease);
+  }
+  .next a:hover .arrow {
+    transform: translateX(4px);
+  }
+  .next-kicker {
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+</style>

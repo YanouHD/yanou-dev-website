@@ -1,0 +1,38 @@
+---
+import Node from './Node.astro';
+import Arrow from './Arrow.astro';
+import Defs from './Defs.astro';
+import type { Lang } from '../../i18n/ui';
+
+interface Props { lang: Lang; id?: string | undefined }
+const { lang, id = 'dg-monorepo' } = Astro.props;
+const fr = lang === 'fr';
+const title = fr
+  ? 'Règles de dépendances du monorepo. Chaque front-end (hub-client, x-client) n’importe que client-common et le paquet shared de son application. Chaque back-end (hub-server, x-server) n’importe que server-common et le paquet shared de son application. Le paquet shared porte les DTO et le catalogue des droits, communs au front et au back.'
+  : 'Monorepo dependency rules. Each front-end (hub-client, x-client) only imports client-common and its application’s shared package. Each back-end (hub-server, x-server) only imports server-common and its application’s shared package. The shared package holds the DTOs and the rights catalogue, common to front and back.';
+---
+<svg class="dg" viewBox="0 0 320 222" role="img" aria-labelledby={`${id}-t`} xmlns="http://www.w3.org/2000/svg">
+  <title id={`${id}-t`}>{title}</title>
+  <Defs id={id} />
+  <path class="dg-edge" d="M265 24 V12 H161" />
+  <Arrow id={id} d="M161 24 V12 H56 V20" />
+  <path class="dg-edge" d="M265 198 V210 H161" />
+  <Arrow id={id} d="M161 198 V210 H56 V202" />
+
+  <Node x={8} y={24} w={96} h={40} label="client-common" mono />
+  <Node x={116} y={24} w={90} h={40} label="hub-client" mono />
+  <Node x={218} y={24} w={94} h={40} label="x-client" mono />
+
+  <text class="dg-caption" x="8" y="108">libs/shared</text>
+  <text class="dg-caption" x="8" y="124">{fr ? 'DTO · droits' : 'DTOs · rights'}</text>
+  <Node x={116} y={92} w={90} h={40} label="hub-shared" mono accent />
+  <Node x={218} y={92} w={94} h={40} label="x-shared" mono accent />
+  <Arrow id={id} d="M161 64 V88" />
+  <Arrow id={id} d="M265 64 V88" />
+
+  <Node x={8} y={158} w={96} h={40} label="server-common" mono />
+  <Node x={116} y={158} w={90} h={40} label="hub-server" mono />
+  <Node x={218} y={158} w={94} h={40} label="x-server" mono />
+  <Arrow id={id} d="M161 158 V136" />
+  <Arrow id={id} d="M265 158 V136" />
+</svg>
