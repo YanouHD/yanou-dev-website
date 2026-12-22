@@ -15,6 +15,9 @@ const caseStudies = defineCollection({
     title: z.string(),
     kicker: z.string(),
     summary: z.string(),
+    /** <title> and meta description, when the on-page ones are too short or too long for search results */
+    seoTitle: z.string().optional(),
+    seoDescription: z.string().optional(),
     company: z.string(),
     period: z.string().optional(),
     role: z.string(),

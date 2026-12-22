@@ -43,7 +43,6 @@ export default defineConfig({
     mdx(),
     sitemap({
       filter: (page) => !/^\/(404|about|resume|testimonials)\/?$/.test(new URL(page).pathname),
-      i18n: { defaultLocale: 'fr', locales: { fr: 'fr-FR', en: 'en-US' } },
     }),
   ],
 });

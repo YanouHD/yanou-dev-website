@@ -32,7 +32,7 @@ export const anchors = {
 
 export const ui = {
   fr: {
-    'site.title': 'Yanis Kerriou — Web Solutions Architect',
+    'site.title': 'Yanis Kerriou — Web Solutions Architect à Valence',
     'site.description':
       'Yanis Kerriou, Web Solutions Architect chez Crouzet, à Valence. Études de cas, parcours, projets et témoignages.',
     'skip': 'Aller au contenu',
@@ -91,17 +91,23 @@ export const ui = {
     'case.figure': 'Schéma simplifié',
     'case.why': 'Pourquoi',
     'case.tradeoff': 'Compromis',
+    'case.index.seo.title': 'Études de cas : architecture web et IA',
     'case.index.title': 'Études de cas',
     'case.index.lede': 'Trois projets, racontés avec leur contexte, leurs contraintes et les choix qui en découlent.',
+    'about.seo.description':
+      'Parcours de Yanis Kerriou : de GAC Software à Crouzet, en passant par Montréal et Decathlon. Jeux iOS, bug bounty et conférences.',
     'about.title': 'À propos',
     'about.photo.alt': 'Yanis de dos, en train de pêcher au bord de l’eau, au coucher du soleil',
+    'resume.seo.title': 'CV — Web Solutions Architect',
+    'resume.seo.description':
+      'CV de Yanis Kerriou, Web Solutions Architect à Valence : compétences, expériences chez Crouzet et Decathlon, formation et langues.',
     'resume.title': 'CV',
     'notfound.title': 'Page introuvable',
     'notfound.text': 'Cette page n’existe pas, ou plus.',
     'notfound.home': 'Retour à l’accueil',
   },
   en: {
-    'site.title': 'Yanis Kerriou — Web Solutions Architect',
+    'site.title': 'Yanis Kerriou — Web Solutions Architect in Valence',
     'site.description':
       'Yanis Kerriou, Web Solutions Architect at Crouzet in Valence, France. Case studies, experience, projects and testimonials.',
     'skip': 'Skip to content',
@@ -160,10 +166,16 @@ export const ui = {
     'case.figure': 'Simplified diagram',
     'case.why': 'Why',
     'case.tradeoff': 'Trade-off',
+    'case.index.seo.title': 'Case studies: web architecture and AI',
     'case.index.title': 'Case studies',
     'case.index.lede': 'Three projects, told with their context, their constraints and the choices that followed.',
+    'about.seo.description':
+      'Yanis Kerriou’s path from GAC Software to Crouzet, by way of Montréal and Decathlon. iOS games, bug bounty and conferences.',
     'about.title': 'About',
     'about.photo.alt': 'Yanis seen from behind, fishing by the water at sunset',
+    'resume.seo.title': 'Resume — Web Solutions Architect',
+    'resume.seo.description':
+      'Resume of Yanis Kerriou, Web Solutions Architect in Valence, France: skills, experience at Crouzet and Decathlon, education, languages.',
     'resume.title': 'Resume',
     'notfound.title': 'Page not found',
     'notfound.text': 'This page doesn’t exist, or no longer does.',

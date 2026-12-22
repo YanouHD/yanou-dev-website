@@ -6,6 +6,7 @@ import Cover from './Cover.astro';
 import Decision from './Decision.astro';
 import { caseStudyPath, getLang, routes, useTranslations } from '../../i18n/ui';
 import { getCaseStudies } from '../../lib/content';
+import { article } from '../../lib/seo';
 import { getCollection } from 'astro:content';
 
 interface Props { entry: CollectionEntry<'caseStudies'> }
@@ -23,9 +24,17 @@ const alternate = twin ? caseStudyPath(other, twin.data.segment) : routes.caseSt
 const all = await getCaseStudies(lang);
 const idx = all.findIndex((e) => e.id === entry.id);
 const next = all.length > 1 ? all[(idx + 1) % all.length] : undefined;
+
+const description = d.seoDescription ?? d.summary;
+const jsonLd = await article(lang, {
+  title: d.title,
+  description,
+  path: caseStudyPath(lang, d.segment),
+  indexLabel: t('case.index.title'),
+});
 ---
 
-<Base title={d.title} description={d.summary} alternate={alternate} noindex={d.draft}>
+<Base title={d.seoTitle ?? d.title} description={description} alternate={alternate} noindex={d.draft} ogType="article" jsonLd={jsonLd}>
   <article class="case wrap">
     {d.draft && <p class="draft-banner" role="note"><span class="draft-badge">{t('work.draft')}</span> {t('case.draft.banner')}</p>}
 

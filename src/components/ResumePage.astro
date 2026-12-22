@@ -11,7 +11,7 @@ const other = lang === 'fr' ? 'en' : 'fr';
 const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
 ---
 
-<Base title={t('resume.title')} description={`Yanis Kerriou — ${r.title}. ${t('site.description')}`} alternate={routes.resume[other]}>
+<Base title={t('resume.seo.title')} description={t('resume.seo.description')} alternate={routes.resume[other]}>
   <article class="cv wrap">
     <header class="cv-head">
       <h1>Yanis Kerriou</h1>
@@ -43,7 +43,7 @@ const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u
           <header class="job-head">
             <p class="job-meta">{job.period}</p>
             <h3 id={`job-${slug(job.company)}`}>
-              <span class="job-role">{job.role}</span>
+              <span class="job-role">{job.role}</span>{' '}
               <span class="job-company">{job.company}</span>
             </h3>
             <p class="job-city">{job.city}</p>
@@ -116,6 +116,7 @@ const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u
     padding-bottom: var(--space-l);
   }
   h1 {
+    font-family: var(--font-name);
     font-size: var(--step-4);
   }
   .cv-title {

@@ -33,7 +33,7 @@ const education =
           </div>
           <div class="text">
             <h3>
-              <span class="role">{e.data.role}{e.data.stack && <span class="stack">{e.data.stack}</span>}</span>
+              <span class="role">{e.data.role}{e.data.stack && ' '}{e.data.stack && <span class="stack">{e.data.stack}</span>}</span>{' '}
               <span class="company">{e.data.company} <span aria-hidden="true">·</span> <span class="city">{e.data.city}</span></span>
             </h3>
             <p class="period">{formatPeriod(lang, e.data.start, e.data.end)}</p>

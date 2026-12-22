@@ -2,7 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import HomePage from '../../components/home/HomePage.astro';
 import { routes } from '../../i18n/ui';
+import { person, website } from '../../lib/seo';
+
+const jsonLd = [website(), await person()];
 ---
-<Base alternate={routes.home.fr}>
+<Base alternate={routes.home.fr} jsonLd={jsonLd}>
   <HomePage />
 </Base>

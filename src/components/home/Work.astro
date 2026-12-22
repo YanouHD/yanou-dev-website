@@ -1,7 +1,7 @@
 ---
 import CaseCard from './CaseCard.astro';
 import SectionHead from '../SectionHead.astro';
-import { anchors, getLang, useTranslations } from '../../i18n/ui';
+import { anchors, getLang, routes, useTranslations } from '../../i18n/ui';
 import { getCaseStudies } from '../../lib/content';
 
 const lang = getLang(Astro.currentLocale);
@@ -11,7 +11,7 @@ const studies = await getCaseStudies(lang);
 ---
 
 <section class="section wrap" id={id} aria-labelledby={`${id}-title`}>
-  <SectionHead id={`${id}-title`} title={t('work.title')} lede={t('work.lede')} />
+  <SectionHead id={`${id}-title`} title={t('work.title')} lede={t('work.lede')} link={{ href: routes.caseStudies[lang], label: t('work.all') }} />
   <div class="cards">
     {studies.map((entry, i) => <CaseCard entry={entry} layout={i === 0 ? 'wide' : 'stack'} />)}
   </div>

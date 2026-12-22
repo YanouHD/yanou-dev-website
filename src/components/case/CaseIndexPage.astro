@@ -9,7 +9,7 @@ const t = useTranslations(lang);
 const other = lang === 'fr' ? 'en' : 'fr';
 const studies = await getCaseStudies(lang);
 ---
-<Base title={t('case.index.title')} description={t('case.index.lede')} alternate={routes.caseStudies[other]}>
+<Base title={t('case.index.seo.title')} description={t('case.index.lede')} alternate={routes.caseStudies[other]}>
   <div class="wrap page">
     <header class="head">
       <h1>{t('case.index.title')}</h1>

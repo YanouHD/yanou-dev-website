@@ -5,6 +5,7 @@ import photo from '../assets/photos/fishing.jpg';
 import { getLang, routes, useTranslations, caseStudyPath } from '../i18n/ui';
 import { appStoreProfile } from '../data/projects';
 import { site } from '../data/site';
+import { profilePage } from '../lib/seo';
 import { links } from '../data/side';
 
 const lang = getLang(Astro.currentLocale);
@@ -14,7 +15,7 @@ const fr = lang === 'fr';
 const hackerone = 'https://hackerone.com/yanouhd';
 ---
 
-<Base title={t('about.title')} alternate={routes.about[other]}>
+<Base title={t('about.title')} description={t('about.seo.description')} alternate={routes.about[other]} ogType="profile" jsonLd={await profilePage(lang)}>
   <article class="about wrap">
     <div class="grid">
       <div class="text">
